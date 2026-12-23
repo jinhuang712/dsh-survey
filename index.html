@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-l="zh">
+<head>
+<meta charset="utf-8">
+<title>dsh-survey</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="DeepSeek Harness 的问卷插件：agent 一次问完十个问题，不用来回问十次。">
+<link rel="canonical" href="https://project.huangjin.online/dsh-survey/">
+<link rel="icon" href="assets/icon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="dsh-survey">
+<meta property="og:description" content="DeepSeek Harness 的问卷插件：agent 一次问完十个问题，不用来回问十次。">
+<meta property="og:url" content="https://project.huangjin.online/dsh-survey/">
+<style>
+@font-face{font-family:'Inter';font-weight:400 700;font-display:swap;src:url(assets/fonts/inter.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-weight:400;font-display:swap;src:url(assets/fonts/jetbrains-mono.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+:root{color-scheme:dark;--bg:#161617;--ink:#F1F1F2;--dim:#A9A9AE;--line:#38383B;--soft:#262628;--accent:#fff;--mark:#77777D;--cbg:#222224;--cink:#EDEDEF;--cline:#4C4C50;--r:12px;--warn:#4C4C50;--say:#2C2C2F;--sayink:#F1F1F2;--sans:Inter,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,'PingFang SC',monospace;--h1:700 46px/1.1 Inter,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif;--h2:700 26px/1.35 Inter,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 var(--sans);overflow-x:clip}
+:root[data-l=zh] .en,:root[data-l=en] .zh{display:none}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:.28em}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 24px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:24px;padding-bottom:24px;font-size:15px}
+.bar nav{display:flex;align-items:center;gap:20px}
+.lang{display:flex;border:1px solid var(--line);border-radius:var(--r)}
+.lang button{border:0;background:none;color:inherit;font:inherit;font-size:14px;line-height:1;padding:9px 11px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.intro{padding-top:40px;padding-bottom:16px}
+.id{display:flex;align-items:center;gap:18px}
+.id .logo{width:60px;height:60px;flex:none;border-radius:var(--r);display:block;object-fit:contain}
+h1{margin:0;font:var(--h1);letter-spacing:-.02em;overflow-wrap:anywhere}
+.lead{margin:22px 0 0;font-size:20px;line-height:1.65;text-wrap:pretty}
+.facts{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:4px 22px;color:var(--dim);font-size:15px}
+section{padding:44px 0 0}
+h2{margin:0 0 14px;font:var(--h2);line-height:1.35}
+h3{margin:30px 0 8px;font-size:17px;line-height:1.5}
+p{margin:0 0 14px;text-wrap:pretty}
+.dim{color:var(--dim);font-size:15px}
+ul,ol{margin:0 0 16px;padding-left:1.3em}
+li{margin:6px 0}
+dl{margin:20px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 34px}
+dt{font-weight:700}
+dd{margin:2px 0 0;color:var(--dim)}
+code,pre,kbd{font-family:var(--mono)}
+:not(pre)>code{font-size:.9em;background:var(--soft);padding:.12em .36em;border-radius:4px;overflow-wrap:anywhere}
+figure{margin:18px 0}
+figcaption{color:var(--dim);font-size:14px;line-height:1.6;margin-top:8px}
+.cb{display:flex;align-items:flex-end;background:var(--cbg);color:var(--cink);border-radius:var(--r)}
+.code figcaption{margin:0 0 6px;color:inherit;font-weight:600}
+pre.w{white-space:pre-wrap;overflow-wrap:anywhere}
+.cb{gap:12px}
+pre{margin:0;flex:1;padding:16px 18px;font-size:14px;line-height:1.7;overflow-x:auto;tab-size:2}
+.copy{flex:none;margin:10px 10px 11px 0;white-space:nowrap;border:1px solid var(--cline);border-radius:var(--r);background:none;color:inherit;font:13px/1 var(--sans);padding:8px 10px;cursor:pointer}
+.copy:hover{background:var(--cink);color:var(--cbg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;margin:14px 0}
+th,td{text-align:left;vertical-align:top;padding:10px 16px 10px 0;border-bottom:1px solid var(--line)}
+td:first-child code{white-space:nowrap}
+th{font-weight:600;color:var(--dim);font-size:14px}
+.pic img{width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.wide svg{min-width:640px;width:100%;height:auto;display:block}
+.wideimg img{min-width:660px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+details{margin:14px 0}summary{cursor:pointer;font-weight:600}
+.note{border:1.5px solid var(--warn);border-radius:var(--r);padding:14px 18px;margin:22px 0;font-size:15px}
+.say{list-style:none;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.say li{margin:0;background:var(--say);color:var(--sayink);border-radius:16px 16px 16px 4px;padding:9px 16px}
+.docs{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 34px}
+footer{margin-top:64px;border-top:1px solid var(--line);padding:22px 0 40px;color:var(--dim);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px}
+@media(max-width:600px){.wrap{padding-left:18px;padding-right:18px}.intro{padding-top:18px}.lead{font-size:18px}dl,.docs,.pair{grid-template-columns:minmax(0,1fr)}.id .logo{width:48px;height:48px}pre{padding:14px}.cb{flex-direction:column;align-items:stretch;gap:0}.copy{align-self:flex-end;margin:0 10px 10px}section{padding-top:36px}.bar{padding-top:16px;padding-bottom:16px}.bar nav{gap:14px}table{min-width:520px}.t2{min-width:0}}
+.id .logo{border-radius:14px}.pic img{background:none}.shot{margin:30px -70px 6px}@media(max-width:980px){.shot{margin:26px 0 6px}}</style>
+<script>
+{
+let l;try{l=localStorage.getItem('lang')}catch{}
+l=l||(/^zh/i.test(navigator.language)?'zh':'en');
+const r=document.documentElement;r.dataset.l=l;r.lang=l==='zh'?'zh-CN':'en';
+}
+</script>
+</head>
+<body>
+<div class="top"><div class="wrap bar"><a href="https://huangjin.online/">huangjin.online</a><nav><a href="https://github.com/jinhuang712/dsh-survey">GitHub</a><div class="lang" role="group" aria-label="Language"><button data-set="zh" lang="zh-CN">中文</button><button data-set="en" lang="en">EN</button></div></nav></div>
+<header class="wrap intro"><div class="id"><svg class="logo" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="#2B5BD7" d="M0 0h16v16H0z"/><path fill="#fff" d="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1z"/></svg><h1>dsh-survey</h1></div>
+<p class="lead"><span class="zh">DeepSeek Harness 的问卷插件：agent 一次问完十个问题，不用来回问十次。</span><span class="en">Questionnaire-style batch questioning for DeepSeek Harness: ten questions at once instead of ten times in a row.</span></p>
+<p class="facts"><span><span class="zh">DeepSeek Harness 插件</span><span class="en">DeepSeek Harness plugin</span></span><span><span class="zh">中文与英文界面</span><span class="en">Chinese and English UI</span></span><span>MIT</span></p></header></div>
+<main class="wrap">
+<figure class="pic shot"><img class="zh" src="assets/grid-mode.zh.png" alt="网格模式：一屏十二个问题，每题一张卡片，填完统一提交" loading="lazy"><img class="en" src="assets/grid-mode.png" alt="Grid mode: twelve questions on one screen, one card each, submitted once" loading="lazy"></figure>
+<section><h2><span class="zh">什么时候用得上</span><span class="en">When you’d want this</span></h2>
+<dl><div><dt><span class="zh">动手之前要你做几个决定</span><span class="en">Several decisions before the work</span></dt><dd><span class="zh">一次问完，在一张卡片里答完，不用来回五轮。</span><span class="en">It asks once and you answer the lot in a single card, with no five round trips.</span></dd></div><div><dt><span class="zh">答案要给程序用</span><span class="en">Answers as data</span></dt><dd><span class="zh">每题返回 <code>{ id, selected, custom?, skipped? }</code>，模型不用从一句话里猜你的意思。</span><span class="en">Each reply is <code>{ id, selected, custom?, skipped? }</code>, so the model never parses a sentence.</span></dd></div><div><dt><span class="zh">有些问题不在乎</span><span class="en">Questions you don’t care about</span></dt><dd><span class="zh">每题都可以跳过，点一下就行。</span><span class="en">Every question has a skip. It costs you a click.</span></dd></div><div><dt><span class="zh">选项需要对比着看</span><span class="en">Options side by side</span></dt><dd><span class="zh">对比题左右并排，正文支持 Markdown 和代码块。</span><span class="en">A compare question shows two blocks side by side, with Markdown and code.</span></dd></div></dl>
+</section>
+<section><h2><span class="zh">安装</span><span class="en">Install</span></h2>
+<figure class="code"><div class="cb"><pre tabindex="0" class=w><code>dsh plugin --profile web add "github:jinhuang712/dsh-survey#v1.1.4"</code></pre><button class="copy" type="button"><span class="zh">复制</span><span class="en">Copy</span></button></div></figure>
+<p><span class="zh">重启 <code>dsh web</code> 并刷新页面。然后告诉模型你想收集什么，它会自己调用 <code>do_a_survey</code>。</span><span class="en">Restart <code>dsh web</code> and refresh the page. Then tell the model what you want to collect, and it calls <code>do_a_survey</code>.</span></p>
+</section>
+<section><h2><span class="zh">四种界面</span><span class="en">Four layouts</span></h2>
+<div class="scroll" tabindex="0"><table><thead><tr><th><span class="zh">模式</span><span class="en">Mode</span></th><th><span class="zh">适用于</span><span class="en">For</span></th><th><span class="zh">界面</span><span class="en">What you see</span></th></tr></thead><tbody><tr><td><code>compact</code></td><td><span class="zh">只有一个问题</span><span class="en">A single question</span></td><td><span class="zh">紧凑的单题卡片</span><span class="en">A compact card</span></td></tr><tr><td><code>inline</code></td><td><span class="zh">多个问题，没有对比题</span><span class="en">Several questions, no compare</span></td><td><span class="zh">嵌在对话里</span><span class="en">Embedded in the conversation</span></td></tr><tr><td><code>overlay</code></td><td><span class="zh">有对比题</span><span class="en">Compare questions</span></td><td><span class="zh">全屏弹层</span><span class="en">A fullscreen overlay</span></td></tr><tr><td><code>grid</code></td><td><span class="zh">大量简单问题</span><span class="en">Many simple questions</span></td><td><span class="zh">全屏网格，每题一张卡片</span><span class="en">A fullscreen grid, one card each</span></td></tr></tbody></table></div>
+<figure class="pic "><img class="zh" src="assets/overlay-compare.zh.png" alt="对比模式：两个方案左右并排" loading="lazy"><img class="en" src="assets/overlay-compare.png" alt="Compare mode: two options side by side" loading="lazy"><figcaption><span class="zh">对比：两个方案左右并排</span><span class="en">Overlay: two options side by side</span></figcaption></figure>
+<figure class="pic "><img class="zh" src="assets/inline-mode.zh.png" alt="内嵌模式：问卷嵌在对话中" loading="lazy"><img class="en" src="assets/inline-mode.png" alt="Inline mode: the survey sits in the conversation" loading="lazy"><figcaption><span class="zh">内嵌：问卷就在对话里</span><span class="en">Inline: the survey sits in the conversation</span></figcaption></figure>
+<figure class="pic "><img class="zh" src="assets/compact-mode.zh.png" alt="紧凑模式：单题卡片" loading="lazy"><img class="en" src="assets/compact-mode.png" alt="Compact mode: a card with one question" loading="lazy"><figcaption><span class="zh">紧凑：只问一个问题</span><span class="en">Compact: one question</span></figcaption></figure>
+</section>
+<section><h2><span class="zh">五种题型</span><span class="en">Five question types</span></h2>
+<div class="scroll" tabindex="0"><table><thead><tr><th><span class="zh">题型</span><span class="en">Type</span></th><th><span class="zh">界面</span><span class="en">UI</span></th><th><span class="zh">返回</span><span class="en">Answer</span></th></tr></thead><tbody><tr><td><span class="zh">单选</span><span class="en">Single</span></td><td><span class="zh">编号的选项</span><span class="en">Numbered rows</span></td><td><span class="zh">选中的选项</span><span class="en">The selected label</span></td></tr><tr><td><span class="zh">多选</span><span class="en">Multi</span></td><td><span class="zh">复选框</span><span class="en">Checkboxes</span></td><td><span class="zh">所有选中的选项</span><span class="en">All selected labels</span></td></tr><tr><td><span class="zh">是否</span><span class="en">Yes/no</span></td><td><span class="zh">两个单选点或开关</span><span class="en">A radio pair or a toggle</span></td><td><code>yes</code> / <code>no</code></td></tr><tr><td><span class="zh">对比</span><span class="en">Compare</span></td><td><span class="zh">左右两块</span><span class="en">Two blocks</span></td><td><code>left</code> / <code>right</code></td></tr><tr><td><span class="zh">开放</span><span class="en">Open</span></td><td><span class="zh">多行输入框</span><span class="en">A multi-line input</span></td><td><span class="zh">输入的文字</span><span class="en">Your text</span></td></tr></tbody></table></div>
+<div class="zh"><figure class="code"><div class="cb"><pre tabindex="0"><code>{
+  "mode": "inline",
+  "questions": [
+    { "id": "q1", "question": "你用的**操作系统**？",
+      "options": [{ "label": "macOS" }, { "label": "Linux" }] },
+    { "id": "q2", "kind": "boolean", "question": "需要自动保存进度吗？" },
+    { "id": "q3", "question": "其他建议：" }
+  ]
+}</code></pre><button class="copy" type="button"><span class="zh">复制</span><span class="en">Copy</span></button></div></figure></div><div class="en"><figure class="code"><div class="cb"><pre tabindex="0"><code>{
+  "mode": "inline",
+  "questions": [
+    { "id": "q1", "question": "Which **OS** do you use?",
+      "options": [{ "label": "macOS" }, { "label": "Linux" }] },
+    { "id": "q2", "kind": "boolean", "question": "Save progress automatically?" },
+    { "id": "q3", "question": "Anything else?" }
+  ]
+}</code></pre><button class="copy" type="button"><span class="zh">复制</span><span class="en">Copy</span></button></div></figure></div>
+<p><span class="zh">提交后，问题和答案分两栏显示，方便回看。问卷 30 分钟没有提交会超时，不会一直占住对话。</span><span class="en">After you submit, a two-column recap shows each question and its answer. A survey nobody submits times out after 30 minutes, so it never hangs the call.</span></p>
+</section>
+<section><h2><span class="zh">文档</span><span class="en">Docs</span></h2>
+<ul class=docs><li><a href="https://github.com/jinhuang712/dsh-survey/blob/main/README.zh.md"><span class="zh">中文说明</span><span class="en">README in Chinese</span></a></li><li><a href="https://github.com/jinhuang712/dsh-survey/blob/main/skills/dsh-survey/SKILL.md">agent skill</a></li><li><a href="https://github.com/deepseek-ai/DeepSeek-Harness">DeepSeek Harness</a></li></ul>
+</section>
+</main>
+<div class="wrap"><footer><span><a href="https://github.com/jinhuang712/dsh-survey">github.com/jinhuang712/dsh-survey</a></span><span>MIT</span></footer></div>
+<script>
+{
+const root=document.documentElement,btns=document.querySelectorAll('[data-set]');
+const show=l=>{root.dataset.l=l;root.lang=l==='zh'?'zh-CN':'en';btns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===l))};
+btns.forEach(b=>b.addEventListener('click',()=>{show(b.dataset.set);try{localStorage.setItem('lang',b.dataset.set)}catch{}}));
+show(root.dataset.l);
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+const code=b.parentElement.querySelector('code'),old=b.innerHTML;
+try{await navigator.clipboard.writeText(code.dataset.copy||code.textContent);b.textContent=root.dataset.l==='zh'?'已复制':'Copied'}
+catch{getSelection().selectAllChildren(code);b.textContent=root.dataset.l==='zh'?'已选中':'Selected'}
+setTimeout(()=>b.innerHTML=old,1500)}));
+}
+</script>
+</body>
+</html>
